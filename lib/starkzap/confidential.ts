@@ -4,12 +4,18 @@ import { TongoConfidential, Amount, getPresets, fromAddress } from "starkzap"
 import type { ConfidentialRecipient } from "starkzap"
 import type { ZapWallet } from "./wallets"
 
-const TONGO_CONTRACT = process.env.NEXT_PUBLIC_TONGO_CONTRACT ?? "0x0"
+const TONGO_CONTRACT = process.env.NEXT_PUBLIC_TONGO_CONTRACT
+
+// Confidential transfers require Tongo mainnet deployment (pending Fat Solutions)
+export const isConfidentialAvailable = Boolean(TONGO_CONTRACT && TONGO_CONTRACT.length > 10)
 
 export function createConfidential(privateKey: string, wallet: ZapWallet) {
+  if (!isConfidentialAvailable) {
+    throw new Error("Tongo confidential transfers not yet available on mainnet")
+  }
   return new TongoConfidential({
     privateKey,
-    contractAddress: fromAddress(TONGO_CONTRACT),
+    contractAddress: fromAddress(TONGO_CONTRACT!),
     provider: wallet.getProvider(),
   })
 }

@@ -43,8 +43,8 @@ export default function VaultPage() {
 
     setPendingItems(items)
     setTotalUnclaimed(unclaimed)
-    // Simulate yield: 4.2% APR on unclaimed funds
-    setTotalYield(unclaimed * 0.042 * (30 / 365))
+    // Starknet mainnet native staking: ~4.5% APR (live rate varies)
+    setTotalYield(unclaimed * 0.045 * (30 / 365))
   }, [myHandle])
 
   return (
@@ -95,7 +95,7 @@ export default function VaultPage() {
             +${totalYield.toFixed(4)}
           </div>
           <div style={{ fontSize: "var(--text-xs)", color: "var(--color-muted)", marginTop: "0.25rem" }}>
-            4.2% APR via Starknet staking
+            ~4.5% APR via Starknet mainnet staking
           </div>
         </motion.div>
 

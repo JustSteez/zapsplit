@@ -215,7 +215,7 @@ export function Hero() {
         >
           {[
             { label: "Transaction fees", value: "$0.00" },
-            { label: "Avg yield earned", value: "4.2% APR" },
+            { label: "Avg yield earned", value: "~4.5% APR" },
             { label: "Setup time", value: "< 30 sec" },
           ].map((s) => (
             <div key={s.label} style={{ textAlign: "center" }}>

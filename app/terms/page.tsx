@@ -40,7 +40,7 @@ export default function TermsPage() {
             <li>Execute private on-chain transfers using Tongo/STRK20 on Starknet</li>
             <li>Earn yield on unclaimed funds via Starknet staking</li>
           </ul>
-          <p>ZapSplit is currently in <strong>testnet beta</strong>. Features may change, be discontinued, or behave unexpectedly. Do not use ZapSplit with funds you cannot afford to lose during this period.</p>
+          <p>ZapSplit is currently in <strong>mainnet beta</strong>. Features may change, be discontinued, or behave unexpectedly. Do not use ZapSplit with funds you cannot afford to lose during this period.</p>
         </LegalSection>
 
         <LegalSection title="3. Eligibility">
@@ -69,7 +69,7 @@ export default function TermsPage() {
             <li><strong>Volatility:</strong> STRK, ETH, and other tokens may change in value rapidly.</li>
             <li><strong>Smart contract risk:</strong> Bugs in Tongo, Starknet contracts, or Starkzap SDK could result in loss of funds.</li>
             <li><strong>Staking risk:</strong> Staking rewards are not guaranteed. Validators may be slashed or fail.</li>
-            <li><strong>Testnet funds:</strong> During beta, transactions occur on Sepolia testnet. Testnet tokens have no monetary value.</li>
+            <li><strong>Real funds:</strong> Transactions occur on Starknet mainnet and involve real STRK/USDC with real monetary value. Only use funds you can afford to lose.</li>
             <li><strong>No insurance:</strong> Funds on ZapSplit are not insured by any government agency (FDIC, SIPC, etc.).</li>
             <li><strong>Irreversibility:</strong> Blockchain transactions are irreversible. ZapSplit cannot undo or reverse confirmed transactions.</li>
           </ul>

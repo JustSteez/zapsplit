@@ -5,7 +5,6 @@ export async function POST(req: Request) {
     "Content-Type": "application/json",
   }
 
-  // API key is optional — not required for Sepolia testnet
   const apiKey = process.env.AVNU_API_KEY
   if (apiKey && apiKey !== "your-avnu-api-key") {
     headers["x-paymaster-api-key"] = apiKey

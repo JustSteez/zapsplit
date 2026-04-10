@@ -152,7 +152,7 @@ export function Footer() {
                 color: "var(--color-accent)",
               }}
             >
-              Testnet Beta
+              Mainnet Beta
             </span>
           </div>
         </div>

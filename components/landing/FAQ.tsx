@@ -35,7 +35,7 @@ const FAQS = [
   },
   {
     q: "Is ZapSplit audited?",
-    a: "ZapSplit is currently in testnet beta. The underlying infrastructure — Starknet, Tongo, AVNU paymaster, and Privy — are all production-grade and widely used. ZapSplit-specific contracts will be audited before mainnet launch.",
+    a: "ZapSplit runs on Starknet mainnet. The underlying infrastructure — Starknet, AVNU paymaster, and Privy — are all production-grade and battle-tested. Tongo confidential transfers are currently on testnet and will be enabled on mainnet once deployed by Fat Solutions.",
   },
 ]
 

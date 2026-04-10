@@ -102,15 +102,14 @@ export default function TermsOfUsePage() {
         </LegalSection>
 
         <LegalSection title="6. Beta Disclaimer">
-          <p>ZapSplit is currently in <strong>testnet beta</strong>. During this phase:</p>
+          <p>ZapSplit is currently in <strong>mainnet beta</strong>. During this phase:</p>
           <ul>
-            <li>All transactions occur on Starknet Sepolia testnet</li>
-            <li>Testnet tokens (STRK, USDC) have no real monetary value</li>
-            <li>The service may be interrupted, reset, or significantly changed without notice</li>
+            <li>All transactions occur on Starknet mainnet and involve real STRK/USDC</li>
+            <li>The service may be interrupted or significantly changed without notice</li>
             <li>Data stored in your browser may be cleared during major updates</li>
-            <li>We are not liable for any loss of testnet funds or data during the beta period</li>
+            <li>Confidential transfers (Tongo ZK privacy) are pending mainnet deployment by Fat Solutions and are not yet active</li>
+            <li>We are not liable for any loss of funds during the beta period — use only amounts you can afford to lose</li>
           </ul>
-          <p>We will announce the mainnet launch separately. Do not use ZapSplit for real-money transactions until mainnet is live and announced.</p>
         </LegalSection>
 
         <LegalSection title="7. Reporting Violations">

@@ -1,26 +1,120 @@
 @import "tailwindcss";
 
+/* ── Design Tokens ─────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Palette — dark luxury */
+  --color-bg:          oklch(10% 0.005 260);
+  --color-surface:     oklch(14% 0.008 260);
+  --color-surface-2:   oklch(18% 0.008 260);
+  --color-border:      oklch(25% 0.010 260);
+  --color-text:        oklch(94% 0.005 85);
+  --color-muted:       oklch(55% 0.008 260);
+  --color-accent:      oklch(72% 0.22 145);
+  --color-accent-dim:  oklch(55% 0.16 145);
+  --color-danger:      oklch(65% 0.20 25);
+  --color-warning:     oklch(80% 0.18 80);
+
+  /* Typography */
+  --font-sans:   "Geist", system-ui, sans-serif;
+  --font-serif:  "Instrument Serif", Georgia, serif;
+  --font-mono:   "Geist Mono", monospace;
+
+  /* Scale */
+  --text-xs:    clamp(0.7rem,  0.65rem + 0.25vw, 0.75rem);
+  --text-sm:    clamp(0.8rem,  0.75rem + 0.25vw, 0.875rem);
+  --text-base:  clamp(0.9rem,  0.85rem + 0.25vw, 1rem);
+  --text-lg:    clamp(1rem,    0.95rem + 0.35vw, 1.125rem);
+  --text-xl:    clamp(1.15rem, 1rem    + 0.7vw,  1.4rem);
+  --text-2xl:   clamp(1.4rem,  1.1rem  + 1.5vw,  2rem);
+  --text-3xl:   clamp(1.8rem,  1.2rem  + 3vw,    3rem);
+  --text-hero:  clamp(3rem,    1.5rem  + 7vw,    7rem);
+
+  /* Spacing */
+  --space-section: clamp(5rem, 4rem + 5vw, 10rem);
+
+  /* Motion */
+  --ease-out-expo:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart:  cubic-bezier(0.25, 1, 0.5, 1);
+  --duration-fast:   150ms;
+  --duration-normal: 300ms;
+  --duration-slow:   600ms;
+
+  /* Radius */
+  --radius-sm:  6px;
+  --radius-md:  12px;
+  --radius-lg:  20px;
+  --radius-xl:  32px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ── Base Reset ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body { min-height: 100dvh; }
+
+/* ── Utility ─────────────────────────────────────────────────── */
+.font-serif { font-family: var(--font-serif) !important; }
+
+h1, h2, h3, h4 {
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.surface      { background: var(--color-surface); }
+.surface-2    { background: var(--color-surface-2); }
+.text-muted   { color: var(--color-muted); }
+.text-accent  { color: var(--color-accent); }
+
+.glass {
+  background: oklch(18% 0.008 260 / 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
+
+.glow-accent {
+  box-shadow: 0 0 40px oklch(72% 0.22 145 / 0.2);
+}
+
+.amount {
+  font-family: var(--font-serif);
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 99px; }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Animations ─────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px oklch(72% 0.22 145 / 0.15); }
+  50%       { box-shadow: 0 0 40px oklch(72% 0.22 145 / 0.35); }
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+.animate-fade-up { animation: fadeUp var(--duration-slow) var(--ease-out-expo) both; }
+.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+.animate-spin-slow { animation: spin-slow 8s linear infinite; }

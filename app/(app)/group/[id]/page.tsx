@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic"
 import { useParams, useRouter } from "next/navigation"
 import { groupStore } from "@/lib/groups/store"
 import { computeBalances, formatAmount } from "@/lib/groups/calc"
-import { claimUrl } from "@/lib/crypto/claimToken"
+import { claimUrl, type ClaimPayload } from "@/lib/crypto/claimToken"
 import { usePrivy } from "@privy-io/react-auth"
 import { motion } from "framer-motion"
 import { Plus, Copy, Check, Share2, Lock, TrendingUp, Clock } from "lucide-react"
@@ -33,16 +33,34 @@ export default function GroupPage() {
 
   const balances = computeBalances(group.memberHandles, group.expenses)
 
-  async function copyClaimLink(token: string) {
-    await navigator.clipboard.writeText(claimUrl(token))
+  function buildPayload(token: string, expense: Expense, memberHandle: string): ClaimPayload {
+    const split = expense.splits.find((s) => s.claimToken === token)
+    return {
+      token,
+      groupId: group!.id,
+      groupName: group!.name,
+      groupEmoji: group!.emoji,
+      currency: group!.currency,
+      expenseId: expense.id,
+      description: expense.description,
+      amount: split?.amount ?? "0",
+      memberHandle,
+    }
+  }
+
+  async function copyClaimLink(token: string, expense: Expense, memberHandle: string) {
+    const payload = buildPayload(token, expense, memberHandle)
+    await navigator.clipboard.writeText(claimUrl(token, payload))
     setCopiedToken(token)
     toast.success("Claim link copied!")
     setTimeout(() => setCopiedToken(null), 2000)
   }
 
-  async function shareClaimLink(token: string, description: string, amount: string) {
-    const url = claimUrl(token)
-    const text = `You owe me ${amount} for "${description}" · Claim it privately on ZapSplit ⚡`
+  async function shareClaimLink(token: string, expense: Expense, memberHandle: string) {
+    const payload = buildPayload(token, expense, memberHandle)
+    const url = claimUrl(token, payload)
+    const amount = formatAmount(payload.amount, group!.currency)
+    const text = `You owe me ${amount} for "${expense.description}" · Claim it privately on ZapSplit ⚡`
     if (navigator.share) {
       await navigator.share({ title: "ZapSplit claim", text, url })
     } else {
@@ -153,8 +171,8 @@ export default function GroupPage() {
                 currency={group.currency}
                 myHandle={myHandle}
                 copiedToken={copiedToken}
-                onCopy={copyClaimLink}
-                onShare={shareClaimLink}
+                onCopy={(token, memberHandle) => copyClaimLink(token, expense, memberHandle)}
+                onShare={(token, memberHandle) => shareClaimLink(token, expense, memberHandle)}
               />
             </motion.div>
           ))}
@@ -176,8 +194,8 @@ function ExpenseCard({
   currency: string
   myHandle: string
   copiedToken: string | null
-  onCopy: (token: string) => void
-  onShare: (token: string, description: string, amount: string) => void
+  onCopy: (token: string, memberHandle: string) => void
+  onShare: (token: string, memberHandle: string) => void
 }) {
   const isPayer = expense.paidBy === myHandle
   const mySplit = expense.splits.find((s) => s.memberHandle === myHandle)
@@ -241,14 +259,14 @@ function ExpenseCard({
               {split.claimStatus === "pending" && (
                 <>
                   <button
-                    onClick={() => onShare(split.claimToken, expense.description, formatAmount(split.amount, currency))}
+                    onClick={() => onShare(split.claimToken, split.memberHandle)}
                     style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-muted)", display: "flex", padding: "0.25rem" }}
                     title="Share"
                   >
                     <Share2 size={14} />
                   </button>
                   <button
-                    onClick={() => onCopy(split.claimToken)}
+                    onClick={() => onCopy(split.claimToken, split.memberHandle)}
                     style={{ background: "none", border: "none", cursor: "pointer", color: copiedToken === split.claimToken ? "var(--color-accent)" : "var(--color-muted)", display: "flex", padding: "0.25rem" }}
                     title="Copy link"
                   >
@@ -268,7 +286,7 @@ function ExpenseCard({
             You owe {formatAmount(mySplit.amount, currency)} — claim link for you:
           </p>
           <button
-            onClick={() => onCopy(mySplit.claimToken)}
+            onClick={() => onCopy(mySplit.claimToken, mySplit.memberHandle)}
             style={{
               display: "flex",
               alignItems: "center",

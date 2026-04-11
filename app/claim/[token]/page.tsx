@@ -2,21 +2,70 @@
 
 export const dynamic = "force-dynamic"
 
-import { useParams } from "next/navigation"
+import { useParams, useSearchParams } from "next/navigation"
 import { groupStore } from "@/lib/groups/store"
 import { formatAmount } from "@/lib/groups/calc"
+import { decodeClaimPayload, type ClaimPayload } from "@/lib/crypto/claimToken"
 import { usePrivy } from "@privy-io/react-auth"
 import { motion } from "framer-motion"
 import { Zap, Lock, TrendingUp, CheckCircle2 } from "lucide-react"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import { toast } from "sonner"
 
 export default function ClaimPage() {
   const { token } = useParams<{ token: string }>()
+  const searchParams = useSearchParams()
   const { login, authenticated, user } = usePrivy()
 
-  const claimData = groupStore.findByClaim(token)
-  const [claimed, setClaimed] = useState(false)
+  // Primary: decode payload from URL (works on any device)
+  // Fallback: look up in localStorage (works for the payer on their own device)
+  const urlPayload = useMemo<ClaimPayload | null>(() => {
+    const d = searchParams.get("d")
+    return d ? decodeClaimPayload(d) : null
+  }, [searchParams])
+
+  const localData = groupStore.findByClaim(token)
+
+  const claimData = urlPayload
+    ? {
+        group: {
+          id: urlPayload.groupId,
+          name: urlPayload.groupName,
+          emoji: urlPayload.groupEmoji,
+          currency: urlPayload.currency,
+          memberHandles: [urlPayload.memberHandle],
+          createdBy: "",
+          expenses: [],
+          createdAt: "",
+        },
+        expense: {
+          id: urlPayload.expenseId,
+          groupId: urlPayload.groupId,
+          description: urlPayload.description,
+          totalAmount: urlPayload.amount,
+          token: urlPayload.currency as "USDC" | "STRK",
+          paidBy: "",
+          splits: [],
+          status: "pending" as const,
+          createdAt: "",
+          txHashes: [],
+        },
+        split: {
+          memberHandle: urlPayload.memberHandle,
+          amount: urlPayload.amount,
+          claimToken: urlPayload.token,
+          claimStatus: localData?.split.claimStatus ?? ("pending" as const),
+          accruedYield: "0",
+        },
+      }
+    : localData
+
+  const alreadyClaimedInStore =
+    claimData?.split.claimStatus === "claimed" ||
+    (typeof window !== "undefined" &&
+      (JSON.parse(localStorage.getItem("zapsplit_claimed") ?? "[]") as string[]).includes(token))
+
+  const [claimed, setClaimed] = useState(alreadyClaimedInStore)
   const [isClaiming, setIsClaiming] = useState(false)
   const [yield_, setYield] = useState(0)
   const yieldRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -66,12 +115,19 @@ export default function ClaimPage() {
       // Production: call starkzap.confidential.claim() here
       await new Promise((r) => setTimeout(r, 2000)) // simulate tx
 
-      groupStore.updateSplit(
-        claimData.group.id,
-        claimData.expense.id,
-        token,
-        { claimStatus: "claimed" }
-      )
+      // Update payer's localStorage if data is available there
+      // For URL-payload claims, store in a claimed-tokens set so re-visits show correct state
+      if (localData) {
+        groupStore.updateSplit(localData.group.id, localData.expense.id, token, {
+          claimStatus: "claimed",
+        })
+      } else {
+        // Mark token as claimed in a lightweight cross-device set
+        const claimed = JSON.parse(localStorage.getItem("zapsplit_claimed") ?? "[]") as string[]
+        if (!claimed.includes(token)) {
+          localStorage.setItem("zapsplit_claimed", JSON.stringify([...claimed, token]))
+        }
+      }
 
       setClaimed(true)
       toast.success("Claimed successfully!")
@@ -96,7 +152,7 @@ export default function ClaimPage() {
 
   const { expense, split, group } = claimData
   const amount = parseFloat(split.amount)
-  const alreadyClaimed = split.claimStatus === "claimed" || claimed
+  const alreadyClaimed = claimed
 
   return (
     <div

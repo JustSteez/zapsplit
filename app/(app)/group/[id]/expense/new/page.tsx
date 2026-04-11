@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic"
 import { useParams, useRouter } from "next/navigation"
 import { groupStore } from "@/lib/groups/store"
 import { splitEqual, splitCustom, formatAmount } from "@/lib/groups/calc"
-import { generateClaimToken } from "@/lib/crypto/claimToken"
+import { generateClaimToken, claimUrl, type ClaimPayload } from "@/lib/crypto/claimToken"
 import { usePrivy } from "@privy-io/react-auth"
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -60,7 +60,7 @@ export default function NewExpensePage() {
     // Generate claim tokens
     splits = splits.map((s) => ({ ...s, claimToken: generateClaimToken() }))
 
-    groupStore.addExpense(id, {
+    const expense = groupStore.addExpense(id, {
       groupId: id,
       description: description.trim(),
       totalAmount: amount,
@@ -71,8 +71,41 @@ export default function NewExpensePage() {
       txHashes: [],
     })
 
-    toast.success("Expense added! Share the claim links with your friends.", {
-      description: "They can claim privately — no wallet needed.",
+    // Send email to each recipient (fire-and-forget, non-blocking)
+    const payerName = myHandle.split("@")[0]
+    const formattedAmount = `${parseFloat(amount).toFixed(2)}`
+    for (const split of splits) {
+      const payload: ClaimPayload = {
+        token: split.claimToken,
+        groupId: id,
+        groupName: group!.name,
+        groupEmoji: group!.emoji,
+        currency: group!.currency,
+        expenseId: expense.id,
+        description: description.trim(),
+        amount: split.amount,
+        memberHandle: split.memberHandle,
+      }
+      fetch("/api/send-claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: split.memberHandle,
+          claimUrl: claimUrl(split.claimToken, payload),
+          payerName,
+          description: description.trim(),
+          amount: formattedAmount,
+          currency: group!.currency,
+          groupName: group!.name,
+          groupEmoji: group!.emoji,
+        }),
+      }).catch(() => {
+        // Email failure is non-critical — links still work
+      })
+    }
+
+    toast.success("Expense added! Claim links sent by email.", {
+      description: "Each person will receive an email with their private claim link.",
       duration: 5000,
     })
 

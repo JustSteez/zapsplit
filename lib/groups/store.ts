@@ -1,12 +1,16 @@
 import type { Group, Expense, Split } from "./schema"
+import { GroupSchema } from "./schema"
 import { nanoid } from "nanoid"
+import { z } from "zod"
 
 const KEY = "zapsplit_groups"
 
 function load(): Group[] {
   if (typeof window === "undefined") return []
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "[]")
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? "[]")
+    // Validate schema on load to catch tampered or stale data
+    return z.array(GroupSchema).parse(raw)
   } catch {
     return []
   }
@@ -61,10 +65,15 @@ export const groupStore = {
     const expense = group.expenses.find((e) => e.id === expenseId)
     if (!expense) return
 
-    const split = expense.splits.find((s) => s.claimToken === claimToken)
-    if (!split) return
+    const splitIdx = expense.splits.findIndex((s) => s.claimToken === claimToken)
+    if (splitIdx === -1) return
 
-    Object.assign(split, updates)
+    // Immutable update — never mutate stored objects in place
+    expense.splits = [
+      ...expense.splits.slice(0, splitIdx),
+      { ...expense.splits[splitIdx], ...updates },
+      ...expense.splits.slice(splitIdx + 1),
+    ]
     save(groups)
   },
 

@@ -4,6 +4,7 @@ import { Amount, getPresets, sepoliaValidators, mainnetValidators } from "starkz
 import type { ChainId } from "starkzap"
 import type { ZapWallet } from "./wallets"
 import type { Address } from "starkzap"
+import { getStarkZap } from "./client"
 
 function getDefaultValidator(chainId: ChainId) {
   const isMainnet = chainId.toLiteral().includes("MAIN")
@@ -45,8 +46,3 @@ export async function getYield(wallet: ZapWallet, poolAddress: Address) {
   return position.rewards.toFormatted()
 }
 
-function getStarkZap() {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { getStarkZap: _get } = require("./client")
-  return _get()
-}

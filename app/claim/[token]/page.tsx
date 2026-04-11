@@ -44,20 +44,35 @@ export default function ClaimPage() {
       return
     }
 
+    if (!claimData) return
+
+    // Verify the authenticated user matches the intended recipient
+    const claimerEmail =
+      user?.email?.address ?? user?.google?.email ?? null
+
+    if (!claimerEmail) {
+      toast.error("Could not verify your identity. Please try again.")
+      return
+    }
+
+    if (claimerEmail.toLowerCase() !== claimData.split.memberHandle.toLowerCase()) {
+      toast.error("This claim link is not for your account.")
+      return
+    }
+
     setIsClaiming(true)
     try {
       // MVP: mark as claimed in local store
       // Production: call starkzap.confidential.claim() here
       await new Promise((r) => setTimeout(r, 2000)) // simulate tx
 
-      if (claimData) {
-        groupStore.updateSplit(
-          claimData.group.id,
-          claimData.expense.id,
-          token,
-          { claimStatus: "claimed" }
-        )
-      }
+      groupStore.updateSplit(
+        claimData.group.id,
+        claimData.expense.id,
+        token,
+        { claimStatus: "claimed" }
+      )
+
       setClaimed(true)
       toast.success("Claimed successfully!")
     } catch {
@@ -159,7 +174,7 @@ function PendingState({
         }}
       >
         <p style={{ color: "var(--color-muted)", fontSize: "var(--text-sm)", marginBottom: "0.75rem" }}>
-          {expense.paidBy.split("@")[0]} is requesting
+          Someone is requesting
         </p>
         <div
           className="amount"

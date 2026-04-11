@@ -6,7 +6,7 @@ import { useParams, useSearchParams } from "next/navigation"
 import { groupStore } from "@/lib/groups/store"
 import { formatAmount } from "@/lib/groups/calc"
 import { decodeClaimPayload, type ClaimPayload } from "@/lib/crypto/claimToken"
-import { usePrivy } from "@privy-io/react-auth"
+import { usePrivy, useWallets } from "@privy-io/react-auth"
 import { motion } from "framer-motion"
 import { Zap, Lock, TrendingUp, CheckCircle2 } from "lucide-react"
 import { useState, useEffect, useRef, useMemo } from "react"
@@ -16,6 +16,8 @@ export default function ClaimPage() {
   const { token } = useParams<{ token: string }>()
   const searchParams = useSearchParams()
   const { login, authenticated, user } = usePrivy()
+  const { wallets } = useWallets()
+  const walletReady = !authenticated || wallets.length > 0
 
   // Primary: decode payload from URL (works on any device)
   // Fallback: look up in localStorage (works for the payer on their own device)
@@ -138,6 +140,49 @@ export default function ClaimPage() {
     }
   }
 
+  // Show a friendly loading state while the embedded wallet is being created after login
+  if (authenticated && !walletReady) {
+    return (
+      <div style={{ display: "grid", placeItems: "center", minHeight: "100dvh", padding: "2rem" }}>
+        <div style={{ textAlign: "center" }}>
+          <div style={{ fontSize: "2.5rem", marginBottom: "1.25rem" }}>⚡</div>
+          <h2 style={{ fontSize: "var(--text-xl)", marginBottom: "0.5rem" }}>Setting up your wallet</h2>
+          <p style={{ color: "var(--color-muted)", fontSize: "var(--text-sm)", marginBottom: "1.5rem" }}>
+            This only takes a moment the first time…
+          </p>
+          <div
+            style={{
+              width: "200px",
+              height: "4px",
+              background: "var(--color-border)",
+              borderRadius: "999px",
+              margin: "0 auto",
+              overflow: "hidden",
+            }}
+          >
+            <div
+              className="wallet-progress-bar"
+              style={{
+                height: "100%",
+                background: "var(--color-accent)",
+                borderRadius: "999px",
+                animation: "wallet-progress 8s ease-in-out infinite",
+              }}
+            />
+          </div>
+          <style>{`
+            @keyframes wallet-progress {
+              0%   { width: 5%; }
+              60%  { width: 85%; }
+              90%  { width: 92%; }
+              100% { width: 92%; }
+            }
+          `}</style>
+        </div>
+      </div>
+    )
+  }
+
   if (!claimData) {
     return (
       <div style={{ display: "grid", placeItems: "center", minHeight: "100dvh", padding: "2rem" }}>
@@ -189,6 +234,7 @@ export default function ClaimPage() {
             yield_={yield_}
             isClaiming={isClaiming}
             authenticated={authenticated}
+            walletReady={walletReady}
             onClaim={handleClaim}
           />
         )}
@@ -205,6 +251,7 @@ function PendingState({
   yield_,
   isClaiming,
   authenticated,
+  walletReady,
   onClaim,
 }: {
   expense: any
@@ -214,6 +261,7 @@ function PendingState({
   yield_: number
   isClaiming: boolean
   authenticated: boolean
+  walletReady: boolean
   onClaim: () => void
 }) {
   return (
@@ -289,7 +337,7 @@ function PendingState({
       {/* CTA */}
       <button
         onClick={onClaim}
-        disabled={isClaiming}
+        disabled={isClaiming || !walletReady}
         style={{
           width: "100%",
           padding: "1rem",
@@ -297,8 +345,8 @@ function PendingState({
           background: "var(--color-accent)",
           color: "oklch(10% 0.005 260)",
           border: "none",
-          cursor: isClaiming ? "not-allowed" : "pointer",
-          opacity: isClaiming ? 0.7 : 1,
+          cursor: (isClaiming || !walletReady) ? "not-allowed" : "pointer",
+          opacity: (isClaiming || !walletReady) ? 0.7 : 1,
           fontWeight: 700,
           fontSize: "var(--text-lg)",
           display: "flex",

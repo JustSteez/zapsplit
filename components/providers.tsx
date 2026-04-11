@@ -36,7 +36,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           theme: "dark",
           accentColor: "#4ade80",
         },
-        embeddedWallets: { ethereum: { createOnLogin: "all-users" } },
+        embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" } },
       }}
     >
       <QueryClientProvider client={queryClient}>

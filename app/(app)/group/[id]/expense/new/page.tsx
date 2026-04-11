@@ -47,6 +47,7 @@ export default function NewExpensePage() {
 
     setIsSubmitting(true)
 
+    try {
     let splits =
       splitType === "equal"
         ? splitEqual(total, group!.memberHandles, myHandle)
@@ -110,6 +111,11 @@ export default function NewExpensePage() {
     })
 
     router.push(`/group/${id}`)
+    } catch (err) {
+      console.error("Failed to create expense:", err)
+      toast.error("Failed to create expense. Please try again.")
+      setIsSubmitting(false)
+    }
   }
 
   return (

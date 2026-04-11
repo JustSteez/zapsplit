@@ -16,6 +16,31 @@ export interface ClaimPayload {
   memberHandle: string
 }
 
+/** Unicode-safe base64url encode (handles emoji, non-ASCII characters) */
+function b64Encode(str: string): string {
+  return btoa(
+    encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) =>
+      String.fromCharCode(parseInt(p1, 16))
+    )
+  )
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=/g, "")
+}
+
+/** Unicode-safe base64url decode */
+function b64Decode(str: string): string {
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/")
+  const pad = padded.length % 4
+  const paddedStr = pad ? padded + "=".repeat(4 - pad) : padded
+  return decodeURIComponent(
+    atob(paddedStr)
+      .split("")
+      .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+      .join("")
+  )
+}
+
 /** Encode all claim data into the URL — works on any device, no localStorage needed */
 export function claimUrl(token: string, payload?: ClaimPayload): string {
   const base =
@@ -25,21 +50,14 @@ export function claimUrl(token: string, payload?: ClaimPayload): string {
 
   if (!payload) return `${base}/claim/${token}`
 
-  const encoded = btoa(JSON.stringify(payload))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=/g, "")
-
+  const encoded = b64Encode(JSON.stringify(payload))
   return `${base}/claim/${token}?d=${encoded}`
 }
 
 /** Decode claim payload from URL query param */
 export function decodeClaimPayload(encoded: string): ClaimPayload | null {
   try {
-    const padded = encoded.replace(/-/g, "+").replace(/_/g, "/")
-    const pad = padded.length % 4
-    const paddedStr = pad ? padded + "=".repeat(4 - pad) : padded
-    return JSON.parse(atob(paddedStr)) as ClaimPayload
+    return JSON.parse(b64Decode(encoded)) as ClaimPayload
   } catch {
     return null
   }

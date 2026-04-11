@@ -1,10 +1,12 @@
 import { z } from "zod"
 
-// Validated numeric string — no NaN, Infinity, or negative values, max 1M
+// Validated numeric string — rejects NaN, Infinity, negatives, and values over 1M
 const AmountString = z
   .string()
-  .regex(/^\d+(\.\d{1,6})?$/, "Invalid amount format")
-  .refine((v) => parseFloat(v) <= 1_000_000, "Amount exceeds maximum")
+  .refine((v) => {
+    const n = parseFloat(v)
+    return Number.isFinite(n) && n >= 0 && n <= 1_000_000
+  }, "Invalid amount")
 
 export const SplitSchema = z.object({
   memberHandle: z.string().min(1).max(256),

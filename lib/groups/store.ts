@@ -9,8 +9,12 @@ function load(): Group[] {
   if (typeof window === "undefined") return []
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "[]")
-    // Validate schema on load to catch tampered or stale data
-    return z.array(GroupSchema).parse(raw)
+    if (!Array.isArray(raw)) return []
+    // Validate each group individually — a bad entry is skipped, not the whole store
+    return raw
+      .map((item) => GroupSchema.safeParse(item))
+      .filter((r) => r.success)
+      .map((r) => (r as { success: true; data: Group }).data)
   } catch {
     return []
   }

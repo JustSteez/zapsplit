@@ -132,7 +132,9 @@ export default function ClaimPage() {
       }
 
       setClaimed(true)
-      toast.success("Claimed successfully!")
+      toast.success("Claim recorded!", {
+        description: "Real settlement fires when Tongo mainnet launches.",
+      })
     } catch {
       toast.error("Claim failed. Please try again.")
     } finally {
@@ -394,11 +396,27 @@ function ClaimedState({ amount, currency }: { amount: number; currency: string }
       >
         <CheckCircle2 size={48} style={{ color: "var(--color-accent)", margin: "0 auto 1rem" }} />
         <h1 style={{ fontSize: "var(--text-2xl)", marginBottom: "0.5rem" }}>
-          {formatAmount(amount, currency)} claimed!
+          {formatAmount(amount, currency)} claim recorded!
         </h1>
-        <p style={{ color: "var(--color-muted)", fontSize: "var(--text-sm)", marginBottom: "1.5rem" }}>
-          The payment was transferred privately via ZK proof on Starknet.
+        <p style={{ color: "var(--color-muted)", fontSize: "var(--text-sm)", marginBottom: "0.75rem" }}>
+          Your claim has been registered. On mainnet launch, this triggers a ZK-private transfer on Starknet — the amount is encrypted so no one can see it on-chain.
         </p>
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.4rem",
+            padding: "0.375rem 0.75rem",
+            borderRadius: "var(--radius-sm)",
+            background: "oklch(72% 0.22 145 / 0.08)",
+            border: "1px solid oklch(72% 0.22 145 / 0.2)",
+            fontSize: "var(--text-xs)",
+            color: "var(--color-muted)",
+            marginBottom: "1.5rem",
+          }}
+        >
+          🚀 Demo mode — real settlement ships with Tongo mainnet
+        </div>
         <a
           href="/"
           style={{

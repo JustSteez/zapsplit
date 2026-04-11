@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server"
 import { Resend } from "resend"
 import { z } from "zod"
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+// Lazy-initialize so missing key doesn't crash at build time
+let _resend: Resend | null = null
+function getResend() {
+  if (!_resend) _resend = new Resend(process.env.RESEND_API_KEY!)
+  return _resend
+}
 
 const SendClaimSchema = z.object({
   to: z.string().email(),
@@ -36,7 +41,7 @@ export async function POST(req: NextRequest) {
   const { to, claimUrl, payerName, description, amount, currency, groupName, groupEmoji } = parsed.data
 
   try {
-    await resend.emails.send({
+    await getResend().emails.send({
       from: "ZapSplit <noreply@zapsplit-eta.vercel.app>",
       to,
       subject: `${payerName} is requesting ${amount} ${currency} — ZapSplit`,
